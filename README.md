@@ -16,7 +16,7 @@ python3 main.py                  # 1 hora simulada = 5 s, N = 3, 3 secretárias
 python3 main.py --intervalo 2    # modo acelerado
 python3 main.py --n 2 --secretarias 4
 python3 main.py --nova-agenda    # recria agenda.txt com consultas de exemplo para hoje
-python3 main.py --tela 1920x1080 # com vários monitores (ver abaixo)
+python3 main.py --tela 1920x1080 # tamanho de um monitor, se houver vários
 ```
 
 Abrem-se 11 janelas, em grade: Terminal, Servidor, 3 Secretárias, 5 médicos e o
@@ -26,14 +26,6 @@ feche-a para encerrar tudo (o Servidor grava a agenda antes de sair).
 Se `agenda.txt` não existir, ele é criado com consultas para **hoje** (Ana, Bruno,
 Caio, Duda, Enzo, Fabi, Gil, Hana, Ivo, Juca e Lia) e amanhã (Mara e Nico). Num
 outro dia, use `--nova-agenda` para ter consultas no dia corrente.
-
-### Vários monitores ou gerenciador de janelas lado a lado
-
-- Com vários monitores, o tkinter enxerga todos como uma tela só: informe o
-  tamanho de um monitor com `--tela LARGURAxALTURA`.
-- Em gerenciadores lado a lado (ex.: Hyprland), as janelas precisam flutuar para
-  respeitar a grade. Todas usam a classe `Clinica`; no Hyprland:
-  `o.window("^Clinica$", { float = true })`.
 
 ## Testes
 
