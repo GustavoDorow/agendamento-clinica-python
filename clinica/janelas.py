@@ -27,10 +27,34 @@ for _posicao, _nome in enumerate((*MEDICOS, PLANTONISTA)):
     AREAS_DAS_JANELAS[_nome] = (_posicao / 6, 0.7, 1 / 6, 0.3)
 
 
-def criar_janela(titulo: str) -> tk.Tk:
+def titulo_da_janela(nome: str) -> str:
+    if nome == "Terminal":
+        return "Terminal"
+    if nome == "Servidor":
+        return "Servidor"
+    if nome.startswith("Secretária"):
+        return f"{nome} "
+    if nome == PLANTONISTA:
+        return "Plantonista"
+    if nome in MEDICOS:
+        return f"{nome}"
+    return nome
+
+
+def criar_janela(nome: str) -> tk.Tk:
     janela = tk.Tk(className=CLASSE_DAS_JANELAS)
-    janela.title(titulo)
-    area = AREAS_DAS_JANELAS.get(titulo)
+    janela.title(titulo_da_janela(nome))
+    # O Hyprland não desenha barra de título: o título também fica dentro da janela.
+    cabecalho = ttk.Label(
+        janela,
+        text=titulo_da_janela(nome),
+        font=("TkDefaultFont", 12, "bold"),
+        justify="left",
+        padding=(10, 8, 10, 0),
+    )
+    cabecalho.pack(fill="x")
+    cabecalho.bind("<Configure>", lambda evento: cabecalho.configure(wraplength=evento.width - 20))
+    area = AREAS_DAS_JANELAS.get(nome)
     if area is not None:
         x, y, largura, altura = area
         tela_largura, tela_altura = _tamanho_da_tela(janela)
@@ -74,7 +98,7 @@ def abrir_janela_de_registro(
     janela = criar_janela(titulo)
     corpo = ttk.Frame(janela, padding=8)
     corpo.pack(fill="both", expand=True)
-    ultima = ttk.Label(corpo, text=titulo, font=("TkDefaultFont", 11, "bold"))
+    ultima = ttk.Label(corpo, text="—", font=("TkDefaultFont", 11, "bold"))
     ultima.pack(fill="x", pady=(0, 6))
     corpo.bind("<Configure>", lambda evento: ultima.configure(wraplength=evento.width - 16))
     area = AreaDeRegistro(corpo, registro, altura=8)

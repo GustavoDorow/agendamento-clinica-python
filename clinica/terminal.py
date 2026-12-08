@@ -119,10 +119,6 @@ class Terminal:
                 "em_atendimento": dict(self.em_atendimento),
             }
 
-    # ------------------------------------------------------------------
-    # Thread Contador de Tempo
-    # ------------------------------------------------------------------
-
     def _contar_tempo(self) -> None:
         while True:
             time.sleep(self._intervalo)
@@ -152,10 +148,6 @@ class Terminal:
         }
         self.prioritarios_restantes = self._n
         self.agendados_admitidos = set()
-
-    # ------------------------------------------------------------------
-    # Thread Atendimento de Chegada
-    # ------------------------------------------------------------------
 
     def _atender_chegadas(self) -> None:
         while True:
@@ -227,10 +219,6 @@ class Terminal:
             self._registrar(f"{paciente.nome} entrou na fila {tipo} do plantonista.")
             self.mudanca.notify_all()
 
-    # ------------------------------------------------------------------
-    # Thread de Controle da Fila de Agendados (uma por médico)
-    # ------------------------------------------------------------------
-
     def _controlar_fila_agendados(self, medico: str) -> None:
         conexao = self._conexoes_medicos[medico]
         fila = self.filas_agendados[medico]
@@ -246,10 +234,6 @@ class Terminal:
                 self._iniciar_atendimento(medico, paciente)
             if not self._enviar_paciente(conexao, medico, paciente.nome):
                 return
-
-    # ------------------------------------------------------------------
-    # Thread de Controle das Filas de Não Agendados
-    # ------------------------------------------------------------------
 
     def _controlar_filas_nao_agendados(self) -> None:
         conexao = self._conexao_plantonista
@@ -280,10 +264,6 @@ class Terminal:
             self.prioritarios_restantes = self._n
         self.prioritarios_restantes -= 1
         return self.fila_prioritaria.retirar()
-
-    # ------------------------------------------------------------------
-    # Auxiliares
-    # ------------------------------------------------------------------
 
     def _aguardar_pronto(self, conexao: Connection, profissional: str) -> bool:
         try:
