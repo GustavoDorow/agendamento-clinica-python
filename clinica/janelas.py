@@ -44,7 +44,6 @@ def titulo_da_janela(nome: str) -> str:
 def criar_janela(nome: str) -> tk.Tk:
     janela = tk.Tk(className=CLASSE_DAS_JANELAS)
     janela.title(titulo_da_janela(nome))
-    # O Hyprland não desenha barra de título: o título também fica dentro da janela.
     cabecalho = ttk.Label(
         janela,
         text=titulo_da_janela(nome),
