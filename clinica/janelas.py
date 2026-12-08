@@ -1,20 +1,3 @@
-"""Peças de interface (tkinter) compartilhadas pelas janelas dos programas.
-
-Cada processo tem sua própria janela (Seção 8.5.1). Para as 11 janelas
-caberem juntas, cada uma ocupa uma área fixa de uma grade sobre a tela:
-
-    ┌───────────────────┬──────────────┬──────────────┐
-    │                   │   Servidor   │ Secretária 1 │
-    │     Terminal      ├──────────────┼──────────────┤
-    │                   │ Secretária 2 │ Secretária 3 │
-    ├──────┬──────┬─────┴┬──────┬──────┴┬─────────────┤
-    │ Méd1 │ Méd2 │ Méd3 │ Méd4 │ Méd5  │ Plantonista │
-    └──────┴──────┴──────┴──────┴───────┴─────────────┘
-
-Só a thread da interface usa o tkinter; as outras threads escrevem num
-`Registro` (comum.py), que a janela lê periodicamente.
-"""
-
 from __future__ import annotations
 
 import os
@@ -45,10 +28,6 @@ for _posicao, _nome in enumerate((*MEDICOS, PLANTONISTA)):
 
 
 def criar_janela(titulo: str) -> tk.Tk:
-    """Cria a janela de um programa já posicionada na sua área da grade.
-
-    Secretárias além da terceira não têm área e ficam onde o sistema decidir.
-    """
     janela = tk.Tk(className=CLASSE_DAS_JANELAS)
     janela.title(titulo)
     area = AREAS_DAS_JANELAS.get(titulo)
@@ -72,7 +51,6 @@ def _tamanho_da_tela(janela: tk.Tk) -> tuple[int, int]:
 
 
 class AreaDeRegistro:
-    """Caixa de texto que exibe as mensagens novas de um Registro."""
 
     def __init__(self, pai: tk.Misc, registro: Registro, altura: int = 15) -> None:
         self.texto = ScrolledText(pai, height=altura, wrap="word", state="disabled")
@@ -80,7 +58,6 @@ class AreaDeRegistro:
         self._exibidas = 0
 
     def atualizar(self) -> list[str]:
-        """Exibe e devolve as mensagens que ainda não estavam na tela."""
         novas = self._registro.mensagens_a_partir_de(self._exibidas)
         if novas:
             self._exibidas += len(novas)
@@ -94,17 +71,11 @@ class AreaDeRegistro:
 def abrir_janela_de_registro(
     titulo: str, registro: Registro, encerrar: threading.Event | None = None
 ) -> None:
-    """Janela simples: a última mensagem em destaque e o histórico abaixo.
-
-    Bloqueia até a janela ser fechada. Se `encerrar` for dado, o botão de
-    fechar é ignorado e a janela só fecha quando `encerrar` for sinalizado.
-    """
     janela = criar_janela(titulo)
     corpo = ttk.Frame(janela, padding=8)
     corpo.pack(fill="both", expand=True)
     ultima = ttk.Label(corpo, text=titulo, font=("TkDefaultFont", 11, "bold"))
     ultima.pack(fill="x", pady=(0, 6))
-    # Quebra a última mensagem na largura atual da janela.
     corpo.bind("<Configure>", lambda evento: ultima.configure(wraplength=evento.width - 16))
     area = AreaDeRegistro(corpo, registro, altura=8)
     area.texto.pack(fill="both", expand=True)

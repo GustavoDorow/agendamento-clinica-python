@@ -1,9 +1,3 @@
-"""Janela do Terminal: chegada de pacientes, Contador de Tempo, filas e atendimentos.
-
-Roda na thread principal do processo Terminal. Nunca bloqueia: só entrega
-chegadas à Thread Atendimento de Chegada e lê cópias do estado a cada 200 ms.
-"""
-
 from __future__ import annotations
 
 import tkinter as tk
@@ -44,7 +38,6 @@ class JanelaTerminal:
         self.area_registro.texto.pack(fill="both", expand=True)
 
     def _montar_chegada(self, corpo: ttk.Frame) -> None:
-        """Formulário do paciente: tipo de consulta, nome e prioridade."""
         quadro = ttk.LabelFrame(corpo, text="Chegada de paciente", padding=10)
         quadro.pack(fill="x")
         self.agendada = tk.BooleanVar(value=True)
@@ -80,7 +73,6 @@ class JanelaTerminal:
         self._atualizar_opcao_prioridade()
 
     def _montar_filas(self, corpo: ttk.Frame) -> None:
-        """Tabela com uma linha por fila e quem está sendo atendido."""
         self.filas = ttk.Treeview(
             corpo, columns=("espera", "atendimento"), height=6, selectmode="none"
         )
@@ -152,7 +144,6 @@ class JanelaTerminal:
 
 
 def abrir_janela(terminal: Terminal) -> None:
-    """Abre a janela e bloqueia até ela ser fechada."""
     janela = JanelaTerminal(terminal)
     janela.atualizar()
     janela.janela.mainloop()

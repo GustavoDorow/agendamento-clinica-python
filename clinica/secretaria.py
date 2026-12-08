@@ -1,14 +1,3 @@
-"""Programa Secretaria (Seção 5.2): pede ao Servidor horários para pacientes.
-
-Threads deste processo:
-- thread principal: janela (recebe o pedido e a decisão da secretária);
-- Thread Pedido: conduz a sessão com o Servidor sem travar a janela: envia
-  (X, Y), recebe o horário proposto, espera a decisão da secretária, envia a
-  resposta e recebe a confirmação final. Só há um pedido em andamento por vez.
-
-A Secretaria não tem acesso ao Contador de Tempo nem decide nada com base nele.
-"""
-
 from __future__ import annotations
 
 import threading
@@ -79,7 +68,6 @@ class Secretaria:
         ).start()
 
     def _enviar_pedido(self, paciente: str, medico: str) -> None:
-        """Thread Pedido: uma sessão completa de agendamento."""
         self.registro.adicionar(f"Pedido enviado: ({paciente}, {medico}).")
         self._pedidos.put(
             {"tipo": "agendar", "cliente": self._cliente, "paciente": paciente, "medico": medico}
@@ -104,7 +92,6 @@ class Secretaria:
         self._sessoes_encerradas.inserir(True)
 
     def atualizar(self) -> None:
-        """Busca, a cada 200 ms, respostas que a Thread Pedido recebeu."""
         proposta = self._propostas.tentar_retirar()
         if proposta is not None:
             self.proposta.configure(text=proposta)
@@ -117,7 +104,6 @@ class Secretaria:
         self.janela.after(200, self.atualizar)
 
     def _responder(self, aceito: bool) -> None:
-        """Entrega a decisão (afirmativa ou negativa) à Thread Pedido."""
         self._decisoes.inserir(aceito)
         self.botao_aceitar.configure(state="disabled")
         self.botao_recusar.configure(state="disabled")
@@ -125,7 +111,6 @@ class Secretaria:
 
 
 def executar_secretaria(numero: int, pedidos: Queue, conexao: Connection) -> None:
-    """Ponto de entrada do processo de uma Secretaria."""
     secretaria = Secretaria(numero, pedidos, conexao)
     secretaria.atualizar()
     secretaria.janela.mainloop()

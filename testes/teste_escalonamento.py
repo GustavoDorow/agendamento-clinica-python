@@ -1,8 +1,3 @@
-"""Testa a política N:1, o almoço, o OK preservado e o fim do dia no Terminal.
-
-Roda sem janelas e sem os outros processos: python3 -m testes.teste_escalonamento
-"""
-
 import multiprocessing
 import time
 
@@ -11,7 +6,6 @@ from clinica.terminal import Paciente, Terminal
 
 
 def criar_terminal(intervalo: float = 1000, n: int = 3):
-    """Terminal com pipes de teste; devolve também a ponta do plantonista."""
     medicos = {nome: multiprocessing.Pipe()[0] for nome in MEDICOS}
     terminal_plantonista, plantonista = multiprocessing.Pipe()
     servidor = multiprocessing.Pipe()[0]
@@ -41,7 +35,6 @@ def testar_regra_geral() -> None:
 
 
 def testar_excecao_1() -> None:
-    """Sem prioritários, chama comuns; um prioritário que chega reinicia o ciclo."""
     terminal, _ = criar_terminal()
     inserir(terminal.fila_comum, "C", 3, False)
     ordem = escolher(terminal, 2)
@@ -52,7 +45,6 @@ def testar_excecao_1() -> None:
 
 
 def testar_excecao_2() -> None:
-    """Sem comuns, chama prioritários; um comum que chega espera o fim do bloco."""
     terminal, _ = criar_terminal()
     inserir(terminal.fila_prioritaria, "P", 7, True)
     ordem = escolher(terminal, 4)

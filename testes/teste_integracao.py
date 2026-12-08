@@ -1,9 +1,3 @@
-"""Teste de integração: processos reais e pipes, com as janelas trocadas por esperas.
-
-Secretária simulada (aceita uma proposta e recusa outra) e chegadas no Terminal.
-python3 -m testes.teste_integracao
-"""
-
 import multiprocessing
 import os
 import tempfile

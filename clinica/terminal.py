@@ -1,28 +1,3 @@
-"""Programa Terminal (Seção 5.3): recebe pacientes, mantém as filas e o Contador de Tempo.
-
-Threads deste processo:
-- Thread Contador de Tempo: incrementa o contador e avisa as mudanças de hora;
-- Thread Atendimento de Chegada: consulta o Servidor e insere pacientes nas filas;
-- Thread de Controle da Fila de Agendados: uma por médico, atende o OK daquele médico;
-- Thread de Controle das Filas de Não Agendados: atende o OK do plantonista;
-- thread principal do processo: janela (tkinter).
-
-Sincronização:
-- `mutex` protege contador, dia, vagas, contador de prioritários, pacientes
-  admitidos e atendimentos em andamento;
-- `mudanca` (variável de condição sobre o mesmo mutex) avisa que o contador
-  mudou ou que um paciente entrou numa fila, acordando quem espera por isso.
-  O código usa `with self.mudanca` onde há wait/notify e `with self.mutex`
-  nos demais casos (é o mesmo lock);
-- cada Fila tem seu próprio mutex e semáforo (ver fila.py). Toda inserção,
-  retirada e esvaziamento das filas de pacientes ocorre com `mutex` adquirido;
-  por isso, depois de verificar `not fila.vazia()` sob o `mutex`,
-  `fila.retirar()` nunca bloqueia.
-
-Ordem de travamento: `mutex` do Terminal -> mutex interno de uma Fila ->
-mutex do Registro. Nenhuma thread espera por IPC segurando o `mutex`.
-"""
-
 from __future__ import annotations
 
 import threading
@@ -130,11 +105,9 @@ class Terminal:
             thread.start()
 
     def registrar_chegada(self, nome: str, agendado: bool, prioritario: bool) -> None:
-        """Chamado pela janela: entrega a chegada à Thread Atendimento de Chegada."""
         self.chegadas.inserir(Paciente(nome, agendado, prioritario))
 
     def obter_painel(self) -> dict:
-        """Cópia consistente do estado, para a janela exibir."""
         with self.mutex:
             return {
                 "contador": self.contador,
@@ -164,19 +137,14 @@ class Terminal:
                     self._registrar(f"Contador de Tempo = {self.contador}. {aviso}".strip())
                     if self.contador == FIM_DO_EXPEDIENTE:
                         self._descartar_pacientes_em_espera()
-                self.mudanca.notify_all()  # sinaliza a mudança de hora
+                self.mudanca.notify_all()
 
     def _descartar_pacientes_em_espera(self) -> None:
-        """No fim do expediente, quem ainda espera não será atendido.
-
-        Chamar com `mutex` adquirido.
-        """
         for fila in (*self.filas_agendados.values(), self.fila_prioritaria, self.fila_comum):
             for paciente in fila.esvaziar():
                 self._registrar(f"{paciente.nome} não foi atendido(a) até o fim do expediente.")
 
     def _preparar_novo_dia(self) -> None:
-        """Valores do início do dia. Chamar com `mutex` adquirido (ou no __init__)."""
         self.dia = date.today()
         self.vagas_plantonista = {
             "manhã": VAGAS_DO_PLANTONISTA_POR_TURNO,
@@ -272,8 +240,8 @@ class Terminal:
             with self.mudanca:
                 while turno(self.contador) is None or fila.vazia():
                     self.mudanca.wait()
-                # Não bloqueia (ver docstring do módulo). A cabeça é o menor
-                # horário entre os pacientes que já chegaram.
+                # Não bloqueia: a fila não está vazia e só muda sob o `mutex`.
+                # A cabeça é o menor horário entre os pacientes que já chegaram.
                 paciente = fila.retirar()
                 self._iniciar_atendimento(medico, paciente)
             if not self._enviar_paciente(conexao, medico, paciente.nome):
@@ -298,11 +266,6 @@ class Terminal:
                 return
 
     def _escolher_nao_agendado(self) -> Paciente:
-        """Múltiplas Filas com Alternância Proporcional (Seção 5.3.2.4).
-
-        Chamar com `mutex` adquirido e com ao menos uma fila não vazia
-        (assim nenhum `retirar()` abaixo bloqueia).
-        """
         if self.fila_prioritaria.vazia():
             # Exceção 1: só há comuns. Chama-os em sequência; um prioritário
             # que chegar será o próximo, começando um ciclo completo de N.
@@ -323,11 +286,6 @@ class Terminal:
     # ------------------------------------------------------------------
 
     def _aguardar_pronto(self, conexao: Connection, profissional: str) -> bool:
-        """Espera o próximo PRONTO do Front End, tratando os avisos de TERMINEI.
-
-        `profissional` é um médico ou o plantonista. Devolve False se o Front
-        End foi fechado.
-        """
         try:
             while True:
                 mensagem = conexao.recv()
@@ -343,7 +301,6 @@ class Terminal:
             return False
 
     def _enviar_paciente(self, conexao: Connection, profissional: str, paciente: str) -> bool:
-        """Envia o nome ao Front End. Devolve False se o Front End foi fechado."""
         try:
             conexao.send(paciente)
             return True
@@ -359,12 +316,10 @@ class Terminal:
                 self._registrar(f"{paciente} não será atendido(a).")
 
     def _iniciar_atendimento(self, profissional: str, paciente: Paciente) -> None:
-        """Chamar com `mutex` adquirido."""
         self.em_atendimento[profissional] = paciente.nome
         self._registrar(f"{profissional} chamou {paciente.nome}.")
 
     def _registrar(self, mensagem: str) -> None:
-        """Registra com o horário da clínica. Chamar com `mutex` adquirido."""
         self.registro.adicionar(f"[{formatar_horario(self.contador)}] {mensagem}")
 
 
@@ -376,7 +331,6 @@ def executar_terminal(
     intervalo: float,
     proporcao_n: int,
 ) -> None:
-    """Ponto de entrada do processo Terminal."""
     terminal = Terminal(
         pedidos_servidor,
         conexao_servidor,

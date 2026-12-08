@@ -1,5 +1,3 @@
-"""Definições compartilhadas pelos cinco programas do sistema."""
-
 from __future__ import annotations
 
 import threading
@@ -22,12 +20,10 @@ TERMINEI = "terminei"  # "terminei o atendimento anterior"
 
 
 def formatar_horario(contador: int) -> str:
-    """Converte o Contador de Tempo no horário da clínica (0 -> '08:00')."""
     return f"{8 + contador:02d}:00"
 
 
 def turno(contador: int) -> str | None:
-    """Turno de trabalho: 'manhã' (0–3), 'tarde' (6–9) ou None (almoço/fim do dia)."""
     if 0 <= contador < INICIO_DO_ALMOCO:
         return "manhã"
     if FIM_DO_ALMOCO <= contador < FIM_DO_EXPEDIENTE:
@@ -36,18 +32,10 @@ def turno(contador: int) -> str | None:
 
 
 def recepcao_aberta(contador: int) -> bool:
-    """Chegadas só são admitidas dentro de um turno e antes das 17:00."""
     return turno(contador) is not None and contador < FECHAMENTO_DA_RECEPCAO
 
 
 class Registro:
-    """Mensagens de log escritas por várias threads e exibidas pela janela.
-
-    O tkinter só pode ser usado pela thread da interface. As demais threads
-    apenas acrescentam mensagens aqui (com exclusão mútua) e a janela as
-    busca periodicamente. Cada mensagem também vai para o terminal (stdout)
-    com o nome da thread, servindo de evidência para os testes.
-    """
 
     def __init__(self, origem: str) -> None:
         self._origem = origem

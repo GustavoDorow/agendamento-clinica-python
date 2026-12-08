@@ -1,16 +1,3 @@
-"""Inicia o sistema: cria os canais de comunicação e um processo por instância de programa.
-
-Processos: 1 Servidor, N Secretárias (mínimo 3), 1 Terminal,
-5 Front Ends de médico e 1 Front End do plantonista.
-
-Canais (multiprocessing):
-- `pedidos` (Queue): Secretárias e Terminal -> Servidor;
-- um Pipe por cliente do Servidor, para as respostas daquele cliente;
-- um Pipe por médico e um para o plantonista, ligando cada Front End ao Terminal.
-
-O sistema funciona enquanto a janela do Terminal estiver aberta.
-"""
-
 from __future__ import annotations
 
 import argparse

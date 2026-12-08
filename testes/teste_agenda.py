@@ -1,8 +1,3 @@
-"""Testa a agenda do Servidor: busca, reserva, concorrência e persistência.
-
-python3 -m testes.teste_agenda
-"""
-
 import os
 import tempfile
 import threading
